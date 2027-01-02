@@ -992,6 +992,10 @@ If the user asks in Urdu or Roman Urdu, keep the headings clear and write the ex
   }
 });
 
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, aiConfigured: Boolean(getConfiguredProvider()) });
+});
+
 app.use((err, _req, res, _next) => {
   if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
     return res.status(400).json({ error: 'File exceeds the 10 MB maximum size limit.' });
@@ -1002,6 +1006,10 @@ app.use((err, _req, res, _next) => {
   return res.status(400).json({ error: err.message || 'Invalid upload request.' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Parcha Check AI server listening on http://localhost:${PORT}`);
-});
+export default app;
+
+if (process.env.VERCEL !== '1') {
+  app.listen(PORT, () => {
+    console.log(`Parcha Check AI server listening on http://localhost:${PORT}`);
+  });
+}
