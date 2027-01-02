@@ -177,7 +177,6 @@ function renderFormattedMessage(text) {
 export default function ChatWorkspace({ user, onLogout }) {
   const fileInputRef = useRef(null);
   const [chooser, setChooser] = useState(false);
-  const [teacherFile, setTeacherFile] = useState(null);
 
   // Top-level navigation: 'check' | 'library'
   const [activeTab, setActiveTab] = useState('check');
@@ -292,20 +291,6 @@ export default function ChatWorkspace({ user, onLogout }) {
     setActiveTab('check');
   };
 
-  const handleTeacherSelect = (file) => {
-    if (!file) return;
-    if (!['.jpg', '.jpeg', '.png', '.pdf', '.docx'].includes(getExt(file.name))) {
-      setErrorMsg('Teacher paper must be a JPG, PNG, PDF, or Word (.docx) file.');
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE_BYTES) {
-      setErrorMsg('Teacher paper is too large. Maximum size is 10 MB.');
-      return;
-    }
-    setErrorMsg('');
-    setTeacherFile(file);
-  };
-
   const removeSelectedFile = (id) => {
     setSelectedFiles((prev) => {
       const target = prev.find((f) => f.id === id);
@@ -329,7 +314,6 @@ export default function ChatWorkspace({ user, onLogout }) {
     setLessonError('');
     setPromptText('');
     setChatError('');
-    setTeacherFile(null);
     clearSelectedFiles();
   };
 
@@ -338,8 +322,8 @@ export default function ChatWorkspace({ user, onLogout }) {
       setErrorMsg('Please select the handwritten paper images (or a PDF/Word file) first.');
       return;
     }
-    if (markingMode === 'answerKey' && !answerKeyText.trim() && !teacherFile) {
-      setErrorMsg('Please paste your Answer Key or add a teacher paper, or switch to Step-by-Step Marking.');
+    if (markingMode === 'answerKey' && !answerKeyText.trim()) {
+      setErrorMsg('Please paste your Answer Key or switch to Step-by-Step Marking.');
       return;
     }
 
@@ -358,10 +342,6 @@ export default function ChatWorkspace({ user, onLogout }) {
       formData.append('studentClass', 'Class');
       formData.append('subject', 'Exam Paper');
       formData.append('totalMarks', '100');
-      if (teacherFile) {
-        const isImage = ['.jpg', '.jpeg', '.png'].includes(getExt(teacherFile.name));
-        formData.append('teacherPaper', isImage ? await shrinkImage(teacherFile, 1800, 0.85) : teacherFile);
-      }
       formData.append(
         'answerKey',
         markingMode === 'answerKey' ? answerKeyText.trim() : ''
@@ -586,10 +566,6 @@ export default function ChatWorkspace({ user, onLogout }) {
               Take a picture
               <input type="file" accept="image/*" capture="environment" hidden
                 onChange={(e) => { handleFilesSelect(e.target.files); e.target.value = ''; setChooser(false); }} />
-            </label>
-            <label className="btn btn-secondary">
-              {teacherFile ? 'Teacher paper added ✓' : 'Add teacher paper'}
-              <input type="file" accept=".jpg,.jpeg,.png,.pdf,.docx" hidden onChange={(e) => { handleTeacherSelect(e.target.files[0]); e.target.value = ''; setChooser(false); }} />
             </label>
             <button type="button" className="btn" onClick={() => setChooser(false)}>Cancel</button>
           </div>
@@ -1340,14 +1316,6 @@ export default function ChatWorkspace({ user, onLogout }) {
                 />
               )}
 
-              {teacherFile && !activeSession && (
-                <div className="teacher-chip">
-                  <span title={teacherFile.name}>Teacher paper: {teacherFile.name}</span>
-                  <button type="button" onClick={() => setTeacherFile(null)} aria-label="Remove teacher paper">
-                    <X size={14} />
-                  </button>
-                </div>
-              )}
 
               {/* Lesson Language Quality/Mode Pills (like Normal / High in iLovePDF) */}
               <div style={{ marginTop: 20 }}>
