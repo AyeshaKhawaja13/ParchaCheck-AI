@@ -291,8 +291,11 @@ export async function downloadStudyNotesPdf({
                 <div style="margin-top:6px;padding:6px 9px;background:#f8fafc;border-radius:6px;font-size:12.5px;">
                   <strong>Student Answer:</strong> ${escapeHtml(q.studentAnswer)}
                 </div>
+                <div style="margin-top:6px;padding:6px 9px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;font-size:12.5px;">
+                  <strong>Expected Answer / Worked Solution:</strong> ${escapeHtml(q.correctAnswer || 'Not available')}
+                </div>
                 <div style="margin-top:6px;font-size:12.5px;color:#111827;line-height:1.5;">
-                  <strong>Explanation:</strong> ${escapeHtml(q.explanation)}${q.explanationRoman ? `<br/><b>Roman Urdu:</b> ${escapeHtml(q.explanationRoman)}` : ''}
+                  <strong>Marking Notes:</strong> ${escapeHtml(q.explanation)}${q.explanationRoman ? `<br/><b>Roman Urdu:</b> ${escapeHtml(q.explanationRoman)}` : ''}
                 </div>
               </div>
             `;
@@ -335,7 +338,10 @@ export async function downloadStudyNotesPdf({
           ${isWrongOnly ? 'REVISION NOTES — WRONG QUESTIONS' : 'MARKING SUMMARY'}
         </div>
         <div style="font-size:12.5px;color:#334155;margin-top:3px;">
-          Student: <strong>${escapeHtml(metadata?.studentName || 'Student')}</strong> | Paper: ${escapeHtml(session.fileName)}
+          Student: <strong>${escapeHtml(metadata?.studentName || 'Student')}</strong>
+          | Class: ${escapeHtml(metadata?.studentClass || '—')}
+          | Subject: ${escapeHtml(metadata?.subject || '—')}
+          | Paper: ${escapeHtml(session.fileName || metadata?.fileName || 'Paper')}
         </div>
         <div style="display:inline-block;margin-top:10px;border:2.5px solid #dc2626;border-radius:999px;padding:4px 16px;font-size:17px;font-weight:800;color:#b91c1c;">
           ${
